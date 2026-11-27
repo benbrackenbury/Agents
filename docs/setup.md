@@ -14,6 +14,17 @@ Pulls the latest, re-rsyncs `skills/` into `~/.cursor/skills/`, and merges
 the same skills into Antigravity at `~/.gemini/config/skills/` when
 Antigravity is installed.
 
+### Cron
+
+The GitHub SSH key is encrypted, so a scheduled run only works while you
+are logged in and the session ssh-agent has the key. `--cron` is quiet,
+skips a dirty tree, and no-ops if the agent socket is missing (no mail
+from a failed pull overnight).
+
+```cron
+15 9 * * * $HOME/.agents/scripts/update.sh --cron
+```
+
 ## Skills
 
 ### Cursor
