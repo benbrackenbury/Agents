@@ -1,15 +1,15 @@
 ---
 name: pr-review
 description: >
-  Run the T3 delegated PR review: pick a model, send a worktree review
-  child to review and post comments on the MR with a model footer, then
-  fix small findings yourself. ALWAYS use for /pr-review, "review with
-  <model>", "GPT Luna review", or the same T3 PR review process. Prefer
-  this over improvising a delegate or posting a review from the parent
-  model.
+  Run the T3 delegated PR review: pick a model, send a shared-checkout
+  review child to review and post comments on the MR with a model footer,
+  then fix small findings yourself. Do not spin a worktree or vhost for a
+  review. ALWAYS use for /pr-review, "review with <model>", "GPT Luna
+  review", or the same T3 PR review process. Prefer this over improvising
+  a delegate or posting a review from the parent model.
 metadata:
   author: Ben Brackenbury
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # PR review
@@ -45,7 +45,7 @@ Map common names:
 `delegate_task`:
 
 - `role: "review"`
-- `isolation: "worktree"`
+- `isolation: "shared"` — never `"worktree"`. A review reads the MR diff. A new checkout, Apache/nginx vhost, `composer install`, or site bootstrap just to comment on a PR is wasted time. Do not create those yourself either, and tell the child not to.
 - `mode: "async"` (do not `wait`; reviews outlast 45s)
 - `title`: short, includes the model
 - `target`: provider, model, options as above
@@ -54,7 +54,7 @@ Task brief (keep it short):
 
 - Full MR URL and branch vs base
 - What the change is for
-- Review the branch diff only
+- Review the branch diff only (git / PR tools). Do not make a worktree, vhost, extra clone, or runnable app.
 - Post the review directly on the PR/MR using `pull_request_review` (with `expectedHeadSha` from `pull_request_read`) when available, or `gh`/`glab` otherwise. Map the verdict (`approve`, `comment`, or `request-changes`) and add inline line comments for every blocker and should-fix.
 - Include the model footer (see below) at the bottom of the review body, and on any standalone comment posted outside a review. Pass the exact model, provider, and options in the brief so the child does not have to guess.
 - Return the verdict, severity-grouped findings (blocker / should-fix / nit), file paths, line-level notes, and confirm whether the review was posted.
