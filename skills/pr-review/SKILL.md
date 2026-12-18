@@ -24,56 +24,37 @@ Delegated review of the current pull/merge request. Parent does not review the d
 
 If several MRs are in play, the one this thread opened or is watching wins. Otherwise the open MR for the current branch.
 
-## Model
+## Prepare the delegation
 
-1. Use the model the user named. Do not swap it.
-2. If they named none, default to **GPT Luna** on Codex: `providerInstanceId: "codex"`, `model: "gpt-6-luna"`, `options: [{ "id": "reasoningEffort", "value": "high" }]`.
-3. Call `orchestrator_capabilities` once this thread, before the first `delegate_task`. Search the catalog for the named model. Settings go in `target.options`. If that provider or model is unavailable, say so and stop. Do not fall back.
+Call `orchestrator_capabilities` once this thread before the first delegation. Convert the available models to a JSON array of
+`{"providerInstanceId":"codex","model":"gpt-6-luna","default":false}` records, marking only actual provider defaults.
+Use the provider IDs from capabilities (codex, claudeAgent, grok or grok-build as applicable).
+Pass that array on stdin to
 
-Map common names:
+```sh
+python3 ~/.agents/skills/pr-review/scripts/review.py task --url "$url" --branch "$branch" --base "$base" --purpose "$purpose" --model "$model"
+```
 
-| User says | Target |
-|---|---|
-| (omitted), Luna, GPT Luna, gpt-6-luna | Codex `gpt-6-luna`, reasoning high |
-| Codex | Codex default from capabilities |
-| Claude / a Claude model | `claudeAgent` plus that model |
-| Grok | `grok` plus that model |
-| a Grok Build slug | `grok-build` plus that slug |
+Omit --model when unspecified (GPT Luna, high). Use the requested alias or exact catalog slug.
+If unavailable or ambiguous, report it and stop. Never substitute a different model.
 
-## Delegate
-
-`delegate_task`:
-
-- `role: "review"`
-- `isolation: "shared"` — never `"worktree"`. A review reads the MR diff. A new checkout, Apache/nginx vhost, `composer install`, or site bootstrap just to comment on a PR is wasted time. Do not create those yourself either, and tell the child not to.
-- `mode: "async"` (do not `wait`; reviews outlast 45s)
-- `title`: short, includes the model
-- `target`: provider, model, options as above
-
-Task brief (keep it short):
-
-- Full MR URL and branch vs base
-- What the change is for
-- Review the branch diff only (git / PR tools). Do not make a worktree, vhost, extra clone, or runnable app.
-- Post the review directly on the PR/MR using `pull_request_review` (with `expectedHeadSha` from `pull_request_read`) when available, or `gh`/`glab` otherwise. Map the verdict (`approve`, `comment`, or `request-changes`) and add inline line comments for every blocker and should-fix.
-- Include the model footer (see below) at the bottom of the review body, and on any standalone comment posted outside a review. Pass the exact model, provider, and options in the brief so the child does not have to guess.
-- Return the verdict, severity-grouped findings (blocker / should-fix / nit), file paths, line-level notes, and confirm whether the review was posted.
-- Do not commit, push, or edit repository files.
+Call `delegate_task` with the returned fields, using `brief` as the task instructions. Keep the shared checkout and async mode. Never create a worktree, vhost or app setup for review.
 
 Follow the child's `next`. Do not poll (`task_status`, sleep, watchers). Mention the child by its `link`, verbatim.
 
 A later re-review is a **new** `delegate_task`. Never `t3_thread_send`. If the user says skip the delegate or run fewer, `task_cancel` extras and start no replacement.
 
-## Review footer
+## Check the review
 
-Every review summary and standalone comment posted on the PR/MR must end with a footer identifying the reviewer:
+Use `review.py footer` with the task's target JSON on stdin to reproduce the exact footer.
+Before posting a fallback review, pipe the following JSON shape to `review.py validate --head "$current_sha"` using the latest PR head.
+Use the original reviewed SHA, actual target, summary, standalone bodies and inline comments. On stale head, request a fresh review.
 
-```markdown
----
-*Reviewed by `<model>` (`<provider>`, `<relevant options, e.g. reasoning: high>`)*
+```json
+{"expectedHeadSha":"...","target":{"providerInstanceId":"...","model":"..."},"verdict":"comment","body":"...","standalone":[],"findings":[{"severity":"should-fix","path":"...","line":1,"comment":"..."}]}
 ```
 
-Omit the options part if none were set.
+Use the validated verdict and post each blocker and should-fix inline. Check the posted review separately.
 
 ## When the child returns
 

@@ -66,3 +66,8 @@ Stay in present or present perfect. Be specific (numbers, names, quoted strings)
 ## Don't
 
 Don't write a topic sentence, a recap, or a "let me know if you need anything". Don't cheer. Don't mimic typos. Don't import ticket-comment formulas (`this is now fixed on staging`) unless the user is actually writing that kind of note.
+
+## Prose check
+
+For longer drafts, pipe the text to `python3 ~/.agents/skills/unslop/scripts/lint.py --profile ben`.
+Review the suggestions in context. Preserve quotations, exact labels and technical terms.

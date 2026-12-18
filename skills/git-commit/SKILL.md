@@ -10,18 +10,12 @@ metadata:
 
 Used to add and commit unchecked changes to a git repository.
 
-# Process
+## Process
 
-- Add changes to the git staging area.
-- Commit the changes.
-- DO NOT PUSH UNLESS EXPLICITLY REQUESTED.
-
-# Conventional commits
-
-Always use convetional commit prefixes to describe the changes, unless it's
-clear that the repo already has a different convention going on.
-
-Split up into mutiple smaller commits if it makes sense to do so.
+Run `python3 ~/.agents/skills/git-commit/scripts/context.py` in the repository for status, staged stats and recent subjects.
+Inspect the diff, split unrelated changes into separate commits and stage only intended changes. Check the staged diff before committing.
+Run the same helper with `--subject "proposed subject"` to check conventional formatting. Follow a clear local convention if different.
+Commit and only push when explicitly requested.
 
 # Message
 

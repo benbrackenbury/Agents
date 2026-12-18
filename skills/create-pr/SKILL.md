@@ -26,19 +26,10 @@ the title should be "Expand button on mouse hover".
 
 The PR body should be a simple yet thorough description of the changes made in the PR.
 
-Structure should be
-
-- Overview
-  - A sentence or 2 describing what the problem and/or goal that needs fixing and/or achieving is. Non technical.
-  - A sentence or 2 describing what the solution/change is. Non Technical.
-- The problem
-  - Thorough but still concise technical information the solution.
-  - Steps to reproduce
-- Solution
-  - Thorough but still concise technical information the solution.
-- Verification
-  - Brief and concise non-technical instructions for how to manually reproduce and verify the fix/change.
-  - Include screenshots and/or video recordings where appropriate and if possible.
+Fill in a copy of `~/.agents/skills/create-pr/assets/body.md`, removing the placeholder comments.
+Use `python3 ~/.agents/skills/create-pr/scripts/revision.py github` (or `gitlab`) to inspect the current branch's request.
+Use `--request NUMBER_OR_URL` for a specific request. Check failures before creating a new request, including authentication errors.
+Use the connected provider tools if the CLI isn't available.
 
 ## Revisions
 
@@ -58,4 +49,6 @@ Thread comments on the same PR. Do not open a new PR for a revision unless the u
 
 ## Babysitting
 
-Babysit the PR until it has been merged or closed. While it is open, keep the comment thread current as above.
+Track the last reported head SHA. Run the same helper with `--since SHA` for new and removed commits and the net diff.
+Both commits must be available locally. Use provider tools if the local history is incomplete.
+While monitoring, check for updates and keep the thread current until merged or closed. A single invocation checks once.

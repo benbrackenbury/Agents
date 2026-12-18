@@ -10,12 +10,7 @@ description: >-
 
 # Computers
 
-Read `~/.agents/COMPUTERS.md` before answering or acting. That file is the
-source of truth for names, hostnames, specs, and which boxes are always on.
-
-Then follow the rules in that file, including the hostname check. If this
-machine is not in the inventory, read `~/.agents/COMPUTERS.local.md` instead
-when it exists.
-
-Use the matching row for targeting, SSH, arch, RAM, OS, and whether the
-machine is expected to be online. Do not invent hosts or skip the file.
+Before answering or acting, run `python3 ~/.agents/skills/computers/scripts/computers.py current`.
+The helper reads ~/.agents/COMPUTERS.md and switches to COMPUTERS.local.md when the current hostname is absent.
+Read the rules in the selected file. Use `list` for inventory questions and `resolve "Name or hostname"` before targeting a machine.
+Use only the selected inventory for SSH, specs and availability. Stop on unknown or ambiguous targets.
