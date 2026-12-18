@@ -19,7 +19,7 @@ Delegated review of the current pull/merge request. Parent does not review the d
 ## When
 
 - `/pr-review`
-- `/pr-review gpt-6-luna` (or Codex, Claude, Grok, a Cursor model, etc.)
+- `/pr-review gpt-6-luna` (or Codex, Claude, Grok, a Grok Build model, etc.)
 - "review with GPT Luna", "same review process as usual"
 
 If several MRs are in play, the one this thread opened or is watching wins. Otherwise the open MR for the current branch.
@@ -38,7 +38,7 @@ Map common names:
 | Codex | Codex default from capabilities |
 | Claude / a Claude model | `claudeAgent` plus that model |
 | Grok | `grok` plus that model |
-| a Cursor slug | `cursor` plus that slug |
+| a Grok Build slug | `grok-build` plus that slug |
 
 ## Delegate
 
